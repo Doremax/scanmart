@@ -1094,8 +1094,28 @@
         state.notifs = list;
         if (state.view) state.view.unread = 0;
         if (state.tab === 'notifs') render();
+        refreshView();
       } catch (e) { toast(e.message); }
     }
+
+    /**
+     * Тихое обновление экрана агента (ожидают, остатки, клиенты, число 🔔):
+     * при переключении вкладок и при возврате в приложение.
+     * Клиент мог ответить «Получил», пока экран был открыт.
+     */
+    let refreshBusy = false, refreshAt = 0;
+    function refreshView() {
+      const v = state.view;
+      if (!v || v.role !== 'agent' || refreshBusy || Date.now() - refreshAt < 3000) return;
+      refreshBusy = true; refreshAt = Date.now();
+      api('me').then(nv => {
+        if (!state.view || state.view.role !== 'agent' || nv.role !== 'agent') return;
+        if (JSON.stringify(nv) === JSON.stringify(state.view)) return;
+        state.view = nv; saveView(nv);
+        if (!document.querySelector('input:focus, textarea:focus, select:focus')) render();
+      }).catch(() => { }).finally(() => { refreshBusy = false; });
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshView(); });
 
     /** Вкладка «Тарих»: последние выдачи агента */
     async function loadHistory() {
@@ -1468,7 +1488,7 @@
     /** Привязка кнопок после каждой отрисовки */
     function bindCommon() {
       document.querySelectorAll('[data-lang]').forEach(el => el.onclick = () => setLang(el.dataset.lang));
-      document.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => { state.tab = el.dataset.tab; if (state.tab === 'notifs') state.notifs = null; render(); });
+      document.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => { state.tab = el.dataset.tab; if (state.tab === 'notifs') state.notifs = null; else refreshView(); render(); });
       document.querySelectorAll('[data-client]').forEach(el => el.onclick = () => openClient(el.dataset.client));
       document.querySelectorAll('[data-cancel]').forEach(el => el.onclick = () => cancelPayout(el.dataset.cancel));
       const s = $('#search'); if (s) {
