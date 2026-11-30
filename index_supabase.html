@@ -686,6 +686,7 @@
         readOnly: 'фақат кўриш', toPayClients: 'Клиентларга тўланиши керак', advances: 'Аванслар', agents: 'Агентлар',
         clientsN: '{0} клиент', toPay: 'тўлаш: {0}', back: '← Орқага', clientsCount: 'Клиентлар ({0})',
         error: 'Хатолик', openInTg: 'Иловани Telegram ботидаги «📲 Открыть приложение» тугмаси орқали очинг.',
+        phoneOnly: 'Иловани телефонда очинг — компьютерда у ишламайди.',
         serverErr: 'Сервер билан алоқа йўқ. Қайта уриниб кўринг.'
       },
       ru: {
@@ -725,6 +726,7 @@
         readOnly: 'только просмотр', toPayClients: 'К выплате клиентам', advances: 'Авансы', agents: 'Агенты',
         clientsN: '{0} клиент.', toPay: 'к выплате: {0}', back: '← Назад', clientsCount: 'Клиенты ({0})',
         error: 'Ошибка', openInTg: 'Откройте приложение кнопкой «📲 Открыть приложение» в Telegram-боте.',
+        phoneOnly: 'Откройте приложение на телефоне — на компьютере оно не работает.',
         serverErr: 'Нет связи с сервером. Попробуйте ещё раз.'
       },
       en: {
@@ -764,6 +766,7 @@
         readOnly: 'view only', toPayClients: 'Owed to clients', advances: 'Advances', agents: 'Agents',
         clientsN: '{0} clients', toPay: 'to pay: {0}', back: '← Back', clientsCount: 'Clients ({0})',
         error: 'Error', openInTg: 'Open the app with the «📲 Открыть приложение» button in the Telegram bot.',
+        phoneOnly: 'Open the app on your phone — it does not work on a computer.',
         serverErr: 'Cannot reach the server. Please try again.'
       }
     };
@@ -803,6 +806,11 @@
     /** Открыто ли приложение из Telegram (есть подписанные данные пользователя) */
     const IN_TG = !!(tg && tg.initData);
     if (tg) { tg.ready(); tg.expand(); try { tg.disableVerticalSwipes(); } catch (e) { } }
+
+    /** Только на телефоне. Telegram на компьютере (Windows, macOS, web.telegram.org) — показывается
+     *  «Откройте на телефоне». Чтобы снова открывался на компьютере — поставить false. */
+    const PHONE_ONLY = true;
+    const ON_DESKTOP = !!(tg && ['tdesktop', 'macos', 'weba', 'webk', 'web', 'unigram'].includes(tg.platform));
 
     const $ = s => document.querySelector(s);
     const app = $('#app');
@@ -1514,7 +1522,14 @@
 
     document.documentElement.lang = LANG;
     staticTexts();
-    if (IN_TG) {
+    if (IN_TG && PHONE_ONLY && ON_DESKTOP) {
+      // открыто в Telegram на компьютере — только подсказка
+      const showPhoneOnly = () => {
+        app.innerHTML = langBar() + `<div class="card" style="text-align:center;padding:28px 16px">📱<br><br>${T('phoneOnly')}</div>`;
+        document.querySelectorAll('[data-lang]').forEach(el => el.onclick = () => { setLang(el.dataset.lang); showPhoneOnly(); });
+      };
+      showPhoneOnly();
+    } else if (IN_TG) {
       $('#app').innerHTML = `<div class="loader">${T('loading')}</div>`;
       load();
     } else {
