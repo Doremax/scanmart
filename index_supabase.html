@@ -672,7 +672,7 @@
         sendHint: 'Клиент ботда «Получил» тугмасини босгандан кейин балансингиздан ечилади',
         enterAmount: 'Суммани киритинг', enterQty: 'Сонини киритинг', confirmSend: '{0}: {1} юборилсинми?',
         sent: '✅ Юборилди. Клиент тасдиқлашини кутинг', confirmCancel: 'Тўловни бекор қиласизми?', cancelled: 'Бекор қилинди',
-        scanBtn: 'Сканер қилиш', scanOk: 'Код муваффақиятли текширилди', today: 'Бугун сканер қилинди:', groupAgent: '{0} · агент {1}', points: 'балл',
+        scanBtn: 'Сканер қилиш', scanOk: 'Товар сертификатланган', today: 'Бугун сканер қилинди:', groupAgent: '{0} · агент {1}', points: 'балл',
         checking: '⏳ Текширилмоқда…', camHint: 'Data Matrix кодни рамкага олинг', torch: '🔦 Чироқ', close: '✕ Ёпиш',
         scanLibFail: 'Сканер юкланмади. Интернетни текширинг', camDenied: 'Камерага рухсат беринг', noTorch: 'Чироқ йўқ',
         s_duplicate: 'Бу код аллақачон сканер қилинган', s_bad_format: 'Бу маркировка коди эмас', s_limit: 'Бугунги лимит тугади',
@@ -712,7 +712,7 @@
         sendHint: 'Сумма спишется с вашего баланса после того, как клиент нажмёт «Получил» в боте',
         enterAmount: 'Введите сумму', enterQty: 'Введите количество', confirmSend: 'Отправить {1} клиенту {0}?',
         sent: '✅ Отправлено. Ждите подтверждения клиента', confirmCancel: 'Отменить выдачу?', cancelled: 'Отменено',
-        scanBtn: 'Сканировать', scanOk: 'Код проверен успешно', today: 'Сегодня отсканировано:', groupAgent: '{0} · агент {1}', points: 'балл',
+        scanBtn: 'Сканировать', scanOk: 'Товар сертифицирован', today: 'Сегодня отсканировано:', groupAgent: '{0} · агент {1}', points: 'балл',
         checking: '⏳ Проверка…', camHint: 'Наведите рамку на код Data Matrix', torch: '🔦 Фонарик', close: '✕ Закрыть',
         scanLibFail: 'Сканер не загрузился. Проверьте интернет', camDenied: 'Разрешите доступ к камере', noTorch: 'Фонарика нет',
         s_duplicate: 'Этот код уже сканировали', s_bad_format: 'Это не код маркировки', s_limit: 'Дневной лимит исчерпан',
@@ -752,7 +752,7 @@
         sendHint: 'It is deducted from your balance after the client taps «Получил» in the bot',
         enterAmount: 'Enter an amount', enterQty: 'Enter a quantity', confirmSend: 'Send {1} to {0}?',
         sent: '✅ Sent. Wait for the client to confirm', confirmCancel: 'Cancel this payout?', cancelled: 'Cancelled',
-        scanBtn: 'Scan', scanOk: 'Code verified successfully', today: 'Scanned today:', groupAgent: '{0} · agent {1}', points: 'pts',
+        scanBtn: 'Scan', scanOk: 'The product is certified', today: 'Scanned today:', groupAgent: '{0} · agent {1}', points: 'pts',
         checking: '⏳ Checking…', camHint: 'Fit the Data Matrix code in the frame', torch: '🔦 Torch', close: '✕ Close',
         scanLibFail: 'The scanner did not load. Check your connection', camDenied: 'Allow camera access', noTorch: 'No torch',
         s_duplicate: 'This code has already been scanned', s_bad_format: 'This is not a marking code', s_limit: 'Daily limit reached',
@@ -1349,7 +1349,7 @@
 
     /** Текст результата скана по коду ответа сервера */
     function scanMsg(r) {
-      if (r.status === 'ok') return `✅ ${esc(r.name)} — ${T('scanOk')}`;
+      if (r.status === 'ok') return `✅ ${esc(r.name)}<br>${T('scanOk')}`;
       return esc(T('s_' + r.status));
     }
     async function sendScan(raw) {
